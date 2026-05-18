@@ -1,0 +1,56 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+deploy/env/*.env
+!deploy/env/*.example
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Node and frontend build output
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+frontend/.playwright-cli/
+frontend/.playwright-daemon/
+
+# Local runtime and generated artifacts
+runtime/
+output/
+tmp/
+backend/local_storage/
+backend/data/
+backend/python_multipart/
+backend/services/agent/crud/data/sessions/
+backend/services/agent/memory/sessions/
+backend/services/adapt/gateway/data/mooc_creds/
+backend/services/adapt/gateway/data/mooc_qr_sessions/
+backend/services/adapt/gateway/data/mooc_sessions/
+backend/services/adapt/gateway/data/mooc_snapshots/
+backend/services/adapt/gateway/data/dingtalk_callback_events.json
+backend/services/adapt/gateway/data/dingtalk_delivery_logs.json
+backend/services/adapt/gateway/data/dingtalk_org_snapshot.json
+backend/services/adapt/gateway/data/dingtalk_user_bindings.json
+backend/tests/_tmp*/
+scripts/windows/
+
+# Editor and agent tooling
+.idea/
+.vscode/
+.claude/
+.autonomous/
+.localappdata/
+.tmp/
+.pytest-local/
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.bak-*

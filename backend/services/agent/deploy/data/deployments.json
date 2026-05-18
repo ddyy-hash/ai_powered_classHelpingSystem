@@ -1,0 +1,22 @@
+{
+  "agent-1": {
+    "agent_id": "agent-1",
+    "status": "running",
+    "config": {
+      "temperature": 0.4
+    },
+    "replicas": 1,
+    "updated_at": "2026-04-08T01:19:10.125529+00:00",
+    "pod": "agent-agent-1"
+  },
+  "ca4c6b31-a8a7-4e44-a79c-c9f9687f4178": {
+    "agent_id": "ca4c6b31-a8a7-4e44-a79c-c9f9687f4178",
+    "status": "running",
+    "config": {
+      "mode": "tutor"
+    },
+    "replicas": 1,
+    "updated_at": "2026-04-11T01:36:53.608729+00:00",
+    "pod": "agent-ca4c6b31"
+  }
+}

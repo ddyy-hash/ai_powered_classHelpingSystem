@@ -1,0 +1,26 @@
+{
+	auto_https off
+	admin off
+}
+
+{$PUBLIC_WEB_DOMAIN:localhost} {
+	encode zstd gzip
+
+	request_body {
+		max_size 200MB
+	}
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy backend-api:8000 {
+			flush_interval -1
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up Host {host}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend-web:80
+	}
+}

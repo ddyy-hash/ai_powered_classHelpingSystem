@@ -1,0 +1,72 @@
+{
+  "configs": {
+    "chaoxing": {
+      "platform": "chaoxing",
+      "mode": "standard",
+      "api_key": "demo",
+      "api_secret": "",
+      "aes_key": "",
+      "base_url": "",
+      "school_id": "",
+      "school_name": "",
+      "school_role": "",
+      "notify_url": "",
+      "error_url": "",
+      "return_url": "",
+      "enabled": true,
+      "connected": true,
+      "notification_events": [],
+      "updated_at": "2026-04-15T09:53:30.725551+00:00"
+    },
+    "dingtalk": {
+      "platform": "dingtalk",
+      "mode": "robot",
+      "api_key": "",
+      "api_secret": "",
+      "webhook_url": "https://oapi.dingtalk.com/robot/send?access_token=system-token",
+      "sign_secret": "SEC-system-secret",
+      "keyword": "",
+      "notification_events": [
+        "warning_summary",
+        "homework_review_completed"
+      ],
+      "message_templates": {
+        "test_message": {
+          "title": "教学闭环能力确认",
+          "text": "平台已完成钉钉联调。\n1. 作业支持自动检测、自动批改与评分回传。\n2. 批改结果会同步到平台老师可查看的学生学情界面。\n3. 老师可先在平台复核，再决定是否将学情报告推送到钉钉群。\n4. 当前确认消息由 {{ app_name }} 发送，用于校验通知链路可用。"
+        },
+        "sync_summary": {
+          "title": "教学数据同步摘要",
+          "text": "本次已完成教学数据同步。\n作业总数：{{ homework_total }}\n活动预警：{{ warning_total }}\n知识片段：{{ rag_total }}\n同步时间：{{ synced_at }}\n如需对学生学情进行群内通报，请先由老师在平台完成复核。"
+        },
+        "warning_summary": {
+          "title": "学生学习预警摘要",
+          "text": "学生：{{ student }}\n风险等级：{{ level }}\n触发项：{{ trigger }}\n说明：{{ description }}\n建议老师先在平台学情界面查看详情，再决定是否推送至钉钉群。"
+        },
+        "homework_review_completed": {
+          "title": "作业批改与学情反馈完成",
+          "text": "学生 ID：{{ student_id }}\n文件：{{ original_filename }}\n得分：{{ score }}/{{ total_score }}\n状态：{{ status }}\n反馈摘要：{{ summary }}\n系统已将结果同步到老师学情界面，老师可复核后决定是否推送到钉钉群。"
+        },
+        "teacher_review_report": {
+          "title": "老师复核后学情报告",
+          "text": "学生：{{ student_name }}\n得分：{{ score_text }}\n风险等级：{{ risk }}\n批改摘要：{{ summary }}\n薄弱点：{{ weak_points }}\n老师建议：{{ teacher_actions }}\n推荐练习数：{{ recommended_exercise_count }}\n说明：{{ push_guidance }}"
+        }
+      },
+      "retry_policy": {
+        "max_attempts": 3,
+        "base_delay_seconds": 1.0
+      },
+      "app_key": "",
+      "app_secret": "",
+      "corp_id": "",
+      "agent_id": "",
+      "callback_url": "",
+      "event_token": "",
+      "aes_key": "",
+      "enabled": true,
+      "connected": true,
+      "updated_at": "2026-04-12T17:43:55.879705+00:00"
+    }
+  },
+  "sync": {}
+}

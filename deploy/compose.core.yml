@@ -1,0 +1,222 @@
+name: ai-education-platform
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_WEB_DOMAIN: ${PUBLIC_WEB_DOMAIN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend-api:
+        condition: service_healthy
+      frontend-web:
+        condition: service_started
+    networks:
+      - edge
+      - internal
+
+  frontend-web:
+    build:
+      context: ..
+      dockerfile: deploy/docker/frontend.Dockerfile
+    restart: unless-stopped
+    networks:
+      - internal
+
+  backend-api:
+    build:
+      context: ..
+      dockerfile: deploy/docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: AI-Agent-Education-Platform
+      APP_VERSION: 1.0.0
+      DEBUG: "false"
+      HOST: 0.0.0.0
+      PORT: 8000
+      API_PREFIX: /api/v1
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-edu_platform}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: ${REDIS_DB:-0}
+      NEO4J_HOST: neo4j
+      NEO4J_PORT: 7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_SECURE: "false"
+      ELASTICSEARCH_HOST: elasticsearch
+      ELASTICSEARCH_PORT: 9200
+      ELASTICSEARCH_INDEX: ${ELASTICSEARCH_INDEX:-edu_knowledge}
+      SECRET_KEY: ${SECRET_KEY}
+      KIMI_API_KEY: ${KIMI_API_KEY}
+      KIMI_API_ENDPOINT: ${KIMI_API_ENDPOINT:-https://api.moonshot.cn/v1}
+      KIMI_MODEL: ${KIMI_MODEL:-kimi-k2.5}
+      KIMI_TIMEOUT: ${KIMI_TIMEOUT:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost","http://127.0.0.1"]}
+      RESEARCH_EMBEDDING_MODEL: ${RESEARCH_EMBEDDING_MODEL:-BAAI/bge-m3}
+      RESEARCH_STRONG_RERANKER_MODEL: ${RESEARCH_STRONG_RERANKER_MODEL:-BAAI/bge-reranker-large}
+      RESEARCH_PRECISE_RETRIEVER_MODEL: ${RESEARCH_PRECISE_RETRIEVER_MODEL:-colbert-ir/colbertv2.0}
+      RESEARCH_GLOBAL_ENGINE: ${RESEARCH_GLOBAL_ENGINE:-lightrag}
+      RESEARCH_VLM_MODEL: ${RESEARCH_VLM_MODEL:-Qwen/Qwen2.5-VL-7B-Instruct-AWQ}
+      RESEARCH_VLM_ENDPOINT: ${RESEARCH_VLM_ENDPOINT:-http://vlm-sidecar:8010}
+      RESEARCH_VLM_TIMEOUT: ${RESEARCH_VLM_TIMEOUT:-20}
+      RESEARCH_VLM_DEVICE_HINT: ${RESEARCH_VLM_DEVICE_HINT:-cuda}
+      RESEARCH_FINAL_GENERATION_MODEL: ${RESEARCH_FINAL_GENERATION_MODEL:-kimi-k2.5}
+      RESEARCH_PRELOAD_EMBEDDING: ${RESEARCH_PRELOAD_EMBEDDING:-true}
+      RESEARCH_PRELOAD_RERANKER_BASE: ${RESEARCH_PRELOAD_RERANKER_BASE:-true}
+      RESEARCH_PRELOAD_HEAVY_RERANKER: ${RESEARCH_PRELOAD_HEAVY_RERANKER:-false}
+      RESEARCH_PRELOAD_VLM: ${RESEARCH_PRELOAD_VLM:-false}
+      APP_BASE_URL: ${APP_BASE_URL}
+      API_PUBLIC_BASE_URL: ${API_PUBLIC_BASE_URL}
+      PUBLIC_WEB_DOMAIN: ${PUBLIC_WEB_DOMAIN}
+      MINIO_INTERNAL_ENDPOINT: ${MINIO_INTERNAL_ENDPOINT:-http://minio:9000}
+      ELASTICSEARCH_INTERNAL_URL: ${ELASTICSEARCH_INTERNAL_URL:-http://elasticsearch:9200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_started
+      minio:
+        condition: service_started
+      elasticsearch:
+        condition: service_started
+      vlm-sidecar:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/knowledge/research/registry', timeout=10)"
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+    networks:
+      - internal
+
+  vlm-sidecar:
+    build:
+      context: ..
+      dockerfile: deploy/docker/vlm-sidecar.Dockerfile
+    restart: unless-stopped
+    environment:
+      VLM_SIDECAR_ENGINE: ${VLM_SIDECAR_ENGINE:-stub}
+      VLM_SIDECAR_MODEL: ${RESEARCH_VLM_MODEL:-Qwen/Qwen2.5-VL-7B-Instruct-AWQ}
+      VLM_SIDECAR_DEVICE: ${VLM_SIDECAR_DEVICE:-cuda}
+      VLM_UPSTREAM_BASE_URL: ${VLM_UPSTREAM_BASE_URL:-}
+      VLM_UPSTREAM_API_KEY: ${VLM_UPSTREAM_API_KEY:-}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=10)"
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+    networks:
+      - internal
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-edu_platform}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+
+  neo4j:
+    image: neo4j:5.26
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD}
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - internal
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-07T23-21-09Z
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - internal
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - internal
+
+networks:
+  edge:
+    driver: bridge
+  internal:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  redis_data:
+  neo4j_data:
+  neo4j_logs:
+  minio_data:
+  elasticsearch_data:

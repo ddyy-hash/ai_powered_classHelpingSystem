@@ -1,0 +1,112 @@
+services:
+  timescaledb:
+    profiles: ["timeseries"]
+    image: timescale/timescaledb:latest-pg15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${TIMESCALEDB_DB:-timeseries}
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  rabbitmq:
+    profiles: ["async"]
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    networks:
+      - internal
+
+  zookeeper:
+    profiles: ["async"]
+    image: confluentinc/cp-zookeeper:7.7.1
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - internal
+
+  kafka:
+    profiles: ["async"]
+    image: confluentinc/cp-kafka:7.7.1
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - internal
+
+  flower:
+    profiles: ["async"]
+    image: mher/flower:2.0.1
+    restart: unless-stopped
+    command: ["celery", "--broker=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672//", "flower", "--port=5555"]
+    depends_on:
+      - rabbitmq
+    networks:
+      - internal
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ../backend/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../backend/monitoring/prometheus/rag_alerts.yml:/etc/prometheus/rag_alerts.yml:ro
+    networks:
+      - internal
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ../backend/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../backend/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - internal
+
+  vlm-engine:
+    profiles: ["vlm-engine"]
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    command:
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--model"
+      - "${RESEARCH_VLM_MODEL:-Qwen/Qwen2.5-VL-7B-Instruct-AWQ}"
+      - "--gpu-memory-utilization"
+      - "${VLM_ENGINE_GPU_MEMORY_UTILIZATION:-0.92}"
+      - "--max-model-len"
+      - "${VLM_ENGINE_MAX_MODEL_LEN:-8192}"
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+    networks:
+      - internal
+    gpus: all
+
+volumes:
+  timescaledb_data:
+  grafana_data:
