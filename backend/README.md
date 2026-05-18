@@ -20,6 +20,15 @@ The backend is the primary FastAPI application for the platform. Its entry point
 - `services/data/`: course, homework, review, portrait, timeseries, and feedback services.
 - `services/visual/`: presentation and display endpoints used by the frontend.
 
+## Representative Capability Mapping
+
+- `services/knowledge/rag/`, `search/`, `rerank/`, `vector/`, `bm25_search/`, and `colbert/`: hybrid retrieval and answer generation.
+- `services/knowledge/graph/`, `graph_search/`, `graphrag/`, `graphiti/`, and `k2graph/`: knowledge graph construction, graph retrieval, temporal graph memory, and route planning.
+- `services/intelligence/homework_gen/` and `services/data/homework_review/`: assignment generation, page analysis, OCR-assisted review, and inline annotation.
+- `services/intelligence/exercise/`, `student_state/`, and `warning/`: adaptive exercise recommendation, learner diagnosis, and early warning.
+- `services/agent/`: ReAct-style tool use, agent configuration, deployment, and orchestration.
+- `services/adapt/gateway/` and `services/adapt/sync/`: DingTalk and MOOC or Chaoxing style integration, binding, sync, and notification flows.
+
 ## Quick Start
 
 ```bash
@@ -59,4 +68,3 @@ The production deployment path is rooted in the repository-level `deploy/` stack
 - [../scripts/deploy_stack.py](../scripts/deploy_stack.py)
 
 This backend repository copy intentionally excludes downloaded runtime models, local session histories, and local storage data so the source tree stays portable across Ubuntu servers and cloud environments.
-

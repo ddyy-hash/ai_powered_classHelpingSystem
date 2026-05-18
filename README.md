@@ -11,6 +11,10 @@ The repository is prepared as a clean source release for Ubuntu and Docker-based
 Source MP4: [docs/media/demo_video.mp4](docs/media/demo_video.mp4)
 Full-length GIF: [docs/media/demo_full.gif](docs/media/demo_full.gif)
 
+## Full Demo
+
+<img src="docs/media/demo_full.gif" alt="Full platform demo" width="100%" />
+
 ## What This Repository Shows
 
 - Linux and Ubuntu oriented deployment with Docker Compose, reverse proxying, and service separation for cloud environments.
@@ -19,6 +23,26 @@ Full-length GIF: [docs/media/demo_full.gif](docs/media/demo_full.gif)
 - A ReAct-style AI Agent platform with tool orchestration, deployment management, prompt routing, and multi-step task execution.
 - Teaching workflows including homework review with inline annotations, adaptive exercise generation, student portrait, warning dashboards, and knowledge graph exploration.
 - Campus integration surfaces for DingTalk and MOOC or Chaoxing style platforms.
+
+## Core Product Modules
+
+- Knowledge base system: five-stage hybrid retrieval, reranking, semantic cache, and hallucination suppression for course-grounded question answering.
+- Knowledge graph system: static course graph, temporal dynamic graph, and personalized mastery layer, plus shortest-path learning route planning and community detection.
+- AI Agent system: ReAct reasoning loop, built-in toolchain, task delegation, deployment management, and session memory.
+- Learning diagnosis and student portrait: IRT and Fisher-information based capability estimation, mastery scoring, and six-dimensional learner profiling.
+- Homework review center: document preprocessing, layout analysis, VLM understanding, OCR assistance, inline annotation, report generation, and batch review workflows.
+- Intelligent warning system: rule-based and model-assisted alerts, six-dimensional risk scoring, intervention suggestions, and trend dashboards.
+- Exercise center: adaptive recommendation, difficulty stratification, rotating question-bank generation, and closed-loop update from learner responses.
+- External platform integration: DingTalk single sign-on and push flows, MOOC or Chaoxing style synchronization, and cross-platform data fusion.
+
+## Technical Highlights
+
+- Five-stage hybrid RAG pipeline with query rewrite, four-path retrieval, reciprocal rank fusion, cross-encoder reranking, and streaming generation.
+- Three-layer graph architecture that combines K2-18 static course graphs, Graphiti temporal memory, and personalized mastery coverage.
+- Multi-LLM adaptation with Kimi as the primary generation model and Qwen, OpenAI, Claude, DeepSeek, and Ollama style backends as switchable providers.
+- Parallel AI Agent delegation based on a ReAct loop, with runtime tool selection and subtask fan-out for complex teaching workflows.
+- Homework review pipeline that joins VLM page understanding, OCR, anchored issue localization, inline annotation, and structured feedback output.
+- Linux-first deployment path with Docker Compose, reverse proxying, object storage, graph storage, cache, search engine, and optional GPU-backed VLM serving.
 
 ## Architecture Snapshots
 
@@ -55,6 +79,15 @@ Full-length GIF: [docs/media/demo_full.gif](docs/media/demo_full.gif)
 - `backend/services/adapt/`: platform gateways and sync services for external learning systems.
 - `backend/services/data/`: course, homework, review, portrait, timeseries, and feedback services.
 - `frontend/src/views/`: dashboard, knowledge graph, homework, exercise, evaluation, portrait, warning, chat, integration, and configuration interfaces.
+
+## Microservice Coverage
+
+- Base platform services: auth, registry, configuration, scheduler, cache, and model credentials.
+- Knowledge services: vector retrieval, BM25 retrieval, ColBERT retrieval, reranking, graph search, GraphRAG, K2 graph building, VLM sidecar access, prompt services, and runtime routing.
+- Intelligence services: chat, annotation, parsing, evaluation, exercise generation, homework generation, student state analysis, warning, and worksheet orchestration.
+- Agent services: template management, tool registration, CRUD, deployment, destroy, memory, and prompt orchestration.
+- Data services: course, homework, homework review, portrait, feedback, and timeseries data flows.
+- Adaptation services: DingTalk integration, MOOC or Chaoxing gateway flows, synchronization, notification, and platform data fusion.
 
 ## Linux Deployment
 
