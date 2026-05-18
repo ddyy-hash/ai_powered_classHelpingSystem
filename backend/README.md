@@ -6,7 +6,7 @@ The backend is the primary FastAPI application for the platform. Its entry point
 
 - Expose platform APIs for authentication, configuration, registry, agent management, and workflow execution.
 - Provide knowledge services for graph search, vector search, retrieval, reranking, GraphRAG, VLM access, and research runtime routing.
-- Provide teaching intelligence services for chat, homework review, exercise generation, student portrait, warning, and evaluation.
+- Provide teaching intelligence services for chat, homework review, exercise generation, IRT and Fisher based diagnosis, student portrait, warning, and evaluation.
 - Expose gateway and sync services for external systems such as DingTalk and MOOC or Chaoxing style integrations.
 - Support Linux-first cloud deployment with PostgreSQL, Redis, Neo4j, MinIO, Elasticsearch, and optional GPU-backed VLM services.
 
@@ -14,7 +14,7 @@ The backend is the primary FastAPI application for the platform. Its entry point
 
 - `services/base/`: auth, config, registry, cache, flow, scheduler, and model credentials.
 - `services/knowledge/`: RAG, graph, vector, BM25, ColBERT, rerank, GraphRAG, VLM, prompt, and monitoring services.
-- `services/intelligence/`: chat, annotation, parsing, evaluation, exercise, homework generation, student state, warning, and worksheet services.
+- `services/intelligence/`: chat, annotation, parsing, evaluation, exercise, homework generation, learning diagnosis, student state, warning, and worksheet services.
 - `services/agent/`: template, tools, deploy, destroy, and CRUD services for the AI Agent platform.
 - `services/adapt/`: external gateway and synchronization services.
 - `services/data/`: course, homework, review, portrait, timeseries, and feedback services.
@@ -25,7 +25,8 @@ The backend is the primary FastAPI application for the platform. Its entry point
 - `services/knowledge/rag/`, `search/`, `rerank/`, `vector/`, `bm25_search/`, and `colbert/`: hybrid retrieval and answer generation.
 - `services/knowledge/graph/`, `graph_search/`, `graphrag/`, `graphiti/`, and `k2graph/`: knowledge graph construction, graph retrieval, temporal graph memory, and route planning.
 - `services/intelligence/homework_gen/` and `services/data/homework_review/`: assignment generation, page analysis, OCR-assisted review, and inline annotation.
-- `services/intelligence/exercise/`, `student_state/`, and `warning/`: adaptive exercise recommendation, learner diagnosis, and early warning.
+- `services/intelligence/exercise/`, `learning_diagnosis/`, `student_state/`, and `warning/`: IRT and Fisher driven recommendation, learner diagnosis, mastery prediction, and early warning analytics.
+- `services/data/portrait/`: panoramic portrait, learning path, weak-point extraction, realtime mastery snapshots, teacher reports, and comparative learner views.
 - `services/agent/`: ReAct-style tool use, agent configuration, deployment, and orchestration.
 - `services/adapt/gateway/` and `services/adapt/sync/`: DingTalk and MOOC or Chaoxing style integration, binding, sync, and notification flows.
 
